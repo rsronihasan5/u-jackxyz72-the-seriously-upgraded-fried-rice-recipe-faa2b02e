@@ -22,7 +22,27 @@ VARIATIONS: prawns + lime zest for pork; or smoked tofu + mushrooms, extra miso.
 TIPS: (1) Cold day-old rice only - warm rice steams and clumps. (2) Wok screaming hot, one thin layer, so grains fry not steam. (3) Sauce round the edge, never on rice - it sizzles off; grains stay smoky, never soggy."""
 
 
+def validate_entry(text: str) -> None:
+    """Gate the entry before writing: fail loudly if any check fails."""
+    checks = []
+    try:
+        text.encode("utf-8")
+    except UnicodeEncodeError as exc:
+        checks.append(f"UTF-8 encoding failed: {exc}")
+    if not (1 <= len(text) <= 1000):
+        checks.append(
+            f"length check failed: {len(text)} characters, expected 1-1000"
+        )
+    if not text.strip():
+        checks.append("whitespace check failed: entry is empty or only whitespace")
+    if checks:
+        for problem in checks:
+            print(f"ERROR: {problem}", file=sys.stderr)
+        raise SystemExit(1)
+
+
 def main() -> int:
+    validate_entry(ENTRY)
     if len(sys.argv) > 1:
         out_dir = sys.argv[1]
     else:
